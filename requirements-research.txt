@@ -1,0 +1,10 @@
+# Research snapshots require additional local datasets and checkpoints.
+# Versions are not locked. GPU training requires a compatible PyTorch build.
+numpy
+scipy
+scikit-learn
+lightgbm
+rapidfuzz
+torch
+joblib
+threadpoolctl

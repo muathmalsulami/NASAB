@@ -8,3 +8,5 @@ results/
 *.npz
 *.lgb
 *.zip
+
+.research-workspace/

@@ -46,23 +46,35 @@ python -c "from nasab import Problem, solve; p=Problem(['a','b'],[60],[[(0,0,5,3
 
 The attribution research pipeline is separate and requires local research features and trained checkpoints.
 
-## Project structure
+## Repository guide
 
 | Path | Purpose |
 | --- | --- |
-| `nasab/` | Mathematical core and command-line interface |
-| `serve91.py` | Research attribution inference and training |
-| `mine52.py`, `mine83.py` | Research data preparation |
-| `prepare52.py`, `prepare83.py` | Feature generation |
-| `graph94.py`, `train96.py` | Later experimental models |
-| `test_*.py` | Research component tests |
-| `assets/` | Workflow illustration |
+| [nasab/](nasab/) | Standard-library fixed-panel optimizer and CLI |
+| [research/](research/) | Research staging tools and guide |
+| [research/legacy/](research/legacy/) | Preserved data, model, evaluation and experiment snapshots |
+| [tests/](tests/) | Core and repository-layout checks |
+| [assets/](assets/) | Workflow illustrations |
+| [.github/workflows/](.github/workflows/) | Core and layout CI checks |
+
+## Checks
+
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## Research environment
 
-Research scripts use Python 3.12, Git, NumPy, SciPy, scikit-learn, LightGBM, RapidFuzz and PyTorch. Some training requires a CUDA GPU. Scripts expect locally prepared files and checkpoints in `results/`. Datasets, Git object caches and model weights are excluded from this source release, so the recorded result cannot be reproduced from this repository alone.
+The attribution research pipeline is separate from the fixed-panel optimizer. Its historical scripts use flat imports and relative paths. The staging command reconstructs that layout without changing the archived files.
 
-Run research scripts in a working copy because they may overwrite local results. This project remains experimental. A software license has not yet been selected.
+```bash
+python -m pip install -r requirements-research.txt
+python -m research.run stage .research-workspace
+```
+
+See the [research guide](research/README.md) for running snapshots and tests. Some scripts require CUDA and local data or checkpoints in the staged workspace's `results/` directory. These artifacts are excluded, so the recorded research result cannot be reproduced from this release alone. Dependency versions are not locked.
+
+This project remains experimental. A software license has not yet been selected.
 
 ## عن المشروع
 
