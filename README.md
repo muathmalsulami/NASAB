@@ -8,9 +8,9 @@ A research project exploring how to identify a code snapshot's direct predecesso
 
 [العربية](#عن-المشروع) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Results](#research-results)
 
-<img src="assets/lineage-flow-motion.gif" alt="Animated NASAB workflow showing a query, four anonymous references, and a parent or abstention decision" width="100%">
+<img src="assets/lineage-story.gif" alt="Animated illustrative lineage showing a direct parent, a similar branch, and the decision when the parent is present or missing" width="100%">
 
-*Evidence travels from the query through candidate comparison to the attribution decision. [View the still illustration](assets/lineage-flow.svg).*
+*Two illustrative scenarios show how a shared origin can branch and why a missing parent can lead to abstention. [View the still illustration](assets/lineage-story-poster.svg).*
 
 </div>
 
