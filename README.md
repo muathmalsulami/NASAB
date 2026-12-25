@@ -8,9 +8,9 @@ A research project exploring how to identify a code snapshot's direct predecesso
 
 [العربية](#عن-المشروع) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Results](#research-results)
 
-<img src="assets/lineage-story.gif" alt="Animated illustrative lineage showing a direct parent, a similar branch, and the decision when the parent is present or missing" width="100%">
+<img src="assets/lineage-explainer.gif" alt="Animated code example comparing anonymous references and showing a proposal or abstention when candidate A is withheld" width="100%">
 
-*Two illustrative scenarios show how a shared origin can branch and why a missing parent can lead to abstention. [View the still illustration](assets/lineage-story-poster.svg).*
+*Follow one code snapshot through observation, comparison and decision. The second illustrative scenario withholds candidate A to show why a similar reference may be insufficient. [View the still illustration](assets/lineage-explainer-poster.svg).*
 
 </div>
 
