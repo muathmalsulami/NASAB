@@ -8,7 +8,9 @@ A research project exploring how to identify a code snapshot's direct predecesso
 
 [العربية](#عن-المشروع) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Results](#research-results)
 
-![NASAB workflow showing a query, four anonymous references, and a parent or abstention decision](assets/lineage-flow.svg)
+<img src="assets/lineage-flow-motion.gif" alt="Animated NASAB workflow showing a query, four anonymous references, and a parent or abstention decision" width="100%">
+
+*Evidence travels from the query through candidate comparison to the attribution decision. [View the still illustration](assets/lineage-flow.svg).*
 
 </div>
 
