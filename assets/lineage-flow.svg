@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="440" viewBox="0 0 1100 440" role="img" aria-labelledby="title desc">
+  <title id="title">NASAB code lineage workflow</title>
+  <desc id="desc">A query snapshot is compared with four anonymous candidates using a limited evidence budget. The system proposes a direct parent or abstains.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b1627"/><stop offset="1" stop-color="#152c42"/></linearGradient>
+    <linearGradient id="accent" x2="1" y2="1"><stop stop-color="#4ce0c3"/><stop offset="1" stop-color="#21a7bd"/></linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#6b9aad"/></marker>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#94b9cc" stroke-opacity=".07"/></pattern>
+    <g id="doc">
+      <rect width="74" height="90" rx="8" fill="#142c40" stroke="#52788b"/>
+      <path d="M14 18l-6 6 6 6m13-12 6 6-6 6" stroke="#4ce0c3" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 45h43m-43 11h30m-24 11h40m-40 10h23" stroke="#84a9bc" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    </g>
+  </defs>
+  <rect width="1100" height="440" rx="22" fill="url(#bg)"/>
+  <rect width="1100" height="440" rx="22" fill="url(#grid)"/>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="38" y="49" fill="#f0f7fb" font-size="28" font-weight="700" letter-spacing="3">NASAB</text>
+    <text x="39" y="74" fill="#a7c2d1" font-size="15">Code lineage under limited evidence</text>
+    <path d="M38 94H1062" stroke="#385367"/>
+    <g fill="#112438" stroke="#345368">
+      <rect x="38" y="116" width="250" height="264" rx="15"/>
+      <rect x="330" y="116" width="420" height="264" rx="15"/>
+      <rect x="792" y="116" width="270" height="264" rx="15"/>
+    </g>
+    <g font-size="12" font-weight="700" letter-spacing="1.6" fill="#4ce0c3">
+      <text x="56" y="144">01 / INPUT</text><text x="348" y="144">02 / EVIDENCE</text><text x="810" y="144">03 / DECISION</text>
+    </g>
+    <g fill="#f0f7fb" font-size="20" font-weight="700">
+      <text x="56" y="173">Query snapshot</text><text x="348" y="173">Compare candidates</text><text x="810" y="173">Attribution</text>
+    </g>
+    <use href="#doc" x="126" y="198" transform="translate(-18 -30) scale(1.2)"/>
+    <text x="163" y="347" fill="#a7c2d1" text-anchor="middle" font-size="14">Observed code</text>
+    <g stroke="#6b9aad" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <path d="M290 246h35"/><path d="M752 246h35"/>
+    </g>
+    <g transform="translate(350 201)">
+      <use href="#doc"/><use href="#doc" x="94"/><use href="#doc" x="188"/><use href="#doc" x="282"/>
+    </g>
+    <text x="540" y="323" fill="#a7c2d1" text-anchor="middle" font-size="14">Four anonymous references</text>
+    <text x="540" y="346" fill="#4ce0c3" text-anchor="middle" font-size="13">Budgeted evidence comparison</text>
+    <rect x="811" y="199" width="231" height="62" rx="9" fill="#163c45" stroke="#39bba7"/>
+    <circle cx="833" cy="230" r="11" fill="url(#accent)"/>
+    <path d="M827 230l4 4 8-9" stroke="#0b2631" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <text x="853" y="226" fill="#e4fff7" font-size="16" font-weight="700">Propose parent</text>
+    <text x="853" y="244" fill="#a7c2d1" font-size="12">When evidence supports it</text>
+    <rect x="811" y="273" width="231" height="62" rx="9" fill="#352d27" stroke="#b58a55"/>
+    <circle cx="833" cy="304" r="10" fill="none" stroke="#f5bc70" stroke-width="2"/>
+    <path d="M828 304h10" stroke="#f5bc70" stroke-width="2"/>
+    <text x="853" y="300" fill="#ffe3b7" font-size="16" font-weight="700">Abstain</text>
+    <text x="853" y="318" fill="#c5b5a1" font-size="12">When evidence is weak</text>
+    <text x="39" y="414" fill="#a7c2d1" font-size="13">Experimental research</text>
+    <text x="1061" y="414" text-anchor="end" fill="#a7c2d1" font-size="13">Fixed evidence budget · Direct-parent attribution</text>
+  </g>
+</svg>

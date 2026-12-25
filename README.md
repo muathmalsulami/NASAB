@@ -1,37 +1,69 @@
+<div align="center">
+
 # NASAB | نَسَب
 
-**AI data lineage and evaluation integrity research**
+**Code lineage attribution under limited evidence**
 
-NASAB explores how to attribute code snapshots to their direct predecessors under a fixed evidence budget, including cases where the true parent is missing.
+A research project exploring how to identify a code snapshot's direct predecessor, even when the true parent may be absent.
 
-## Current status
+[العربية](#عن-المشروع) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Results](#research-results)
 
-Experimental research. The strongest recorded development run reached **89.19% precision at 35% recall** (10.81% false attribution among issued predictions). This is a development result. Independent confirmatory superiority has not been established.
+![NASAB workflow showing a query, four anonymous references, and a parent or abstention decision](assets/lineage-flow.svg)
 
-## Repository guide
+</div>
 
-- `nasab/` contains the Python mathematical core and command-line interface for fixed-panel optimization.
-- `serve91.py` contains the research inference pipeline and training entry point.
-- `train96.py`, `graph94.py` and related modules contain later experimental models.
-- `mine52.py`, `mine83.py`, `prepare52.py` and `prepare83.py` build research features from pinned Git objects.
-- `test_*.py` contains unit tests for the research components.
+## About
+
+Code snapshots can look almost identical after different sequences of edits. NASAB studies how structural changes and additional evidence can help distinguish a direct predecessor from a similar alternative.
+
+## How it works
+
+1. **Observe** a query snapshot and four anonymous references.
+2. **Compare** changes in code structure and request additional evidence within a fixed budget.
+3. **Decide** whether to propose a direct parent or abstain when evidence is insufficient.
+
+The research benchmark keeps repository identity and hidden ancestry out of model inputs.
+
+## Research results
+
+| Development metric | Recorded result |
+| --- | --- |
+| Precision at 35% recall | **89.19%** |
+| False attribution among issued predictions | **10.81%** |
+| Independent confirmation above 90% | Pending |
+
+These figures describe the best recorded development run. Independent confirmation and superiority over the strongest baselines remain unproven. Results should not be treated as production guarantees.
 
 ## Quick start
 
-The fixed-panel core uses Python's standard library.
+The included fixed-panel mathematical optimizer runs with the Python standard library. From the repository root:
 
 ```bash
 python -c "from nasab import Problem, solve; p=Problem(['a','b'],[60],[[(0,0,5,30),(1,0,10,15)]],1); print(solve(p))"
 ```
 
+The attribution research pipeline is separate and requires local research features and trained checkpoints.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `nasab/` | Mathematical core and command-line interface |
+| `serve91.py` | Research attribution inference and training |
+| `mine52.py`, `mine83.py` | Research data preparation |
+| `prepare52.py`, `prepare83.py` | Feature generation |
+| `graph94.py`, `train96.py` | Later experimental models |
+| `test_*.py` | Research component tests |
+| `assets/` | Workflow illustration |
+
 ## Research environment
 
-The research scripts require Python 3.12, Git, NumPy, SciPy, scikit-learn, LightGBM, RapidFuzz and PyTorch. Several training scripts require a CUDA GPU. They also expect locally generated feature panels and trained checkpoints under `results/`.
+Research scripts use Python 3.12, Git, NumPy, SciPy, scikit-learn, LightGBM, RapidFuzz and PyTorch. Some training requires a CUDA GPU. Scripts expect locally prepared files and checkpoints in `results/`. Datasets, Git object caches and model weights are excluded from this source release, so the recorded result cannot be reproduced from this repository alone.
 
-Datasets, Git object caches and trained weights are excluded from this source release. The recorded development metric cannot be reproduced from this source alone. Research scripts are exploratory and may overwrite local results. Run them in a working copy.
+Run research scripts in a working copy because they may overwrite local results. This project remains experimental. A software license has not yet been selected.
 
-## Scope and limitations
+## عن المشروع
 
-The attribution benchmark uses a fixed candidate, anonymous code and a charged evidence budget. Repository identity and hidden ancestry are reserved for labels and evaluation. The 35% figure refers to recall of direct-parent cases. No video models are included.
+نَسَب مشروع بحثي لدراسة إسناد مقاطع الكود إلى النسخة السابقة المباشرة عند محدودية الأدلة واحتمال غياب المصدر الحقيقي. يقارن التغيرات البنيوية ويختار الأدلة الإضافية ضمن ميزانية محددة، ويمكنه الامتناع عن الإسناد.
 
-This repository is an early research release. No software license has been selected yet.
+بلغت الدقة على بيانات التطوير **89.19%** عند استرجاع **35%** من حالات الأب المباشر. ما زال التحقق المستقل وإثبات التفوق على المنافسين قيد الدراسة.
