@@ -24,7 +24,7 @@ Code snapshots can look almost identical after different sequences of edits. NAS
 2. **Compare** changes in code structure and request additional evidence within a fixed budget.
 3. **Decide** whether to propose a direct parent or abstain when evidence is insufficient.
 
-The research benchmark keeps repository identity and hidden ancestry out of model inputs.
+The research benchmark is designed to exclude repository identity and hidden ancestry from model inputs. That separation has not been independently verified.
 
 ## Research results
 
@@ -38,13 +38,23 @@ These figures describe the best recorded development run. Independent confirmati
 
 ## Quick start
 
-The included fixed-panel mathematical optimizer runs with the Python standard library. From the repository root:
+The separate interval-panel optimizer selects a set of items to remove, minimizing the worst remaining observed interval coverage across supplied worlds. It uses the Python standard library and does not perform code attribution. From the repository root:
 
 ```bash
 python -c "from nasab import Problem, solve; p=Problem(['a','b'],[60],[[(0,0,5,30),(1,0,10,15)]],1); print(solve(p))"
 ```
 
-The attribution research pipeline is separate and requires local research features and trained checkpoints.
+The `nasab.lineage` module provides a separate finite Bayesian review model for candidate links. The historical code-attribution pipeline requires local research features and trained checkpoints.
+
+Optional native interval optimizers can be installed with `python -m pip install -r requirements-solvers.txt`. The CLI accepts JSON on standard input. Use `python -m nasab --help` for backend options and their constraints in the source.
+
+For example, save this as `problem.json` and run `python -m nasab < problem.json` in a shell that supports input redirection.
+
+```json
+{"ids":["a","b"],"durations":[60],"worlds":[[[0,0,5,30],[1,0,10,15]]],"k":1}
+```
+
+Each world row contains an item index, panel index, start tick and end tick. The end tick is exclusive.
 
 ## Repository guide
 
@@ -60,8 +70,10 @@ The attribution research pipeline is separate and requires local research featur
 ## Checks
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -v
 ```
+
+Native backend tests are skipped unless both optional solvers are installed.
 
 ## Research environment
 
@@ -78,6 +90,6 @@ This project remains experimental. A software license has not yet been selected.
 
 ## عن المشروع
 
-نَسَب مشروع بحثي لدراسة إسناد مقاطع الكود إلى النسخة السابقة المباشرة عند محدودية الأدلة واحتمال غياب المصدر الحقيقي. يقارن التغيرات البنيوية ويختار الأدلة الإضافية ضمن ميزانية محددة، ويمكنه الامتناع عن الإسناد.
+نَسَب مشروع بحثي لدراسة إسناد مقاطع الكود إلى النسخة السابقة المباشرة عند محدودية الأدلة واحتمال غياب المصدر الحقيقي. يدرس البحث مقارنة التغيرات البنيوية واختيار الأدلة الإضافية ضمن ميزانية محددة، مع إمكانية الامتناع عن الإسناد. أداة تحسين تغطية الفترات المرفقة مستقلة عن مسار إسناد الكود.
 
 بلغت الدقة على بيانات التطوير **89.19%** عند استرجاع **35%** من حالات الأب المباشر. ما زال التحقق المستقل وإثبات التفوق على المنافسين قيد الدراسة.

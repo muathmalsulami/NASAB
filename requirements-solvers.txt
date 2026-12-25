@@ -1,0 +1,3 @@
+# Optional native backends for the interval-panel optimizer.
+highspy==1.16.1
+ortools==9.15.6755

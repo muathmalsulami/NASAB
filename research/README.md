@@ -6,7 +6,7 @@ The research pipeline is separate from the standard-library optimizer in `nasab/
 
 | Directory | Contents |
 | --- | --- |
-| `legacy/entrypoints/` | Selected research entry points |
+| `legacy/entrypoints/` | Selected historical research scripts |
 | `legacy/data/` | Data preparation and feature extraction |
 | `legacy/models/` | Model and training snapshots |
 | `legacy/evaluation/` | Evaluation and replay scripts |
@@ -25,7 +25,7 @@ python -m research.run run .research-workspace serve91.py
 python -m research.run test .research-workspace
 ```
 
-Staging reconstructs the original flat layout without altering the snapshots. It refuses to overwrite different files. Put the required local `results/` data and checkpoints in the staged workspace before running research scripts. The `serve91.py` example trains and writes artifacts to `results/`; use a separate workspace for each experiment.
+Staging reconstructs the original flat layout without altering the snapshots. It refuses to overwrite different files. Put the required local `results/` data and checkpoints in the staged workspace before running research scripts. The `serve91.py` example trains and writes artifacts to `results/`; use a separate workspace for each experiment. The runner executes the original script as written. Some snapshots only define functions and do not perform an experiment when run directly.
 
 Install research dependencies with `python -m pip install -r requirements-research.txt`. The file lists dependencies without version locks. Some scripts require CUDA and locally prepared artifacts. The original research tests may also require those artifacts. The published repository alone cannot reproduce the recorded research result.
 

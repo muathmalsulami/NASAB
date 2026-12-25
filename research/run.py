@@ -65,6 +65,10 @@ def main():
             sub.add_argument("args", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     try:
+        if args.command == "run":
+            entries = inventory()
+            if args.script not in entries or args.script.startswith("test_"):
+                parser.error("Choose a non-test script listed in research/legacy/index.json")
         workspace, entries = stage(args.workspace)
         if args.command == "stage":
             print(f"Staged {len(entries)} snapshots in {workspace}")
@@ -72,8 +76,6 @@ def main():
         if args.command == "test":
             command = [sys.executable, "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py"]
         else:
-            if args.script not in entries or args.script.startswith("test_"):
-                parser.error("Choose a non-test script listed in research/legacy/index.json")
             command = [sys.executable, args.script, *args.args]
         return subprocess.run(command, cwd=workspace, check=False).returncode
     except (OSError, ValueError) as exc:
