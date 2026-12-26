@@ -8,9 +8,18 @@ A research project exploring how to identify a code snapshot's direct predecesso
 
 [العربية](#عن-المشروع) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Results](#research-results)
 
+<img src="assets/nasab-research-cover.jpg" alt="NASAB research illustration: four candidate revisions, a two-file query, structural edit motifs, and a decision to propose a direct parent or abstain. Historical development precision 89.25% at 35% recall on 16,028 development cases; independent confirmation pending." width="100%">
+
+*Illustrative overview of the original research. [View the animated lineage explainer](assets/lineage-hybrid.gif) or [its still illustration](assets/lineage-hybrid-poster.svg).*
+
+<details>
+<summary>Animated lineage walkthrough</summary>
+
 <img src="assets/lineage-hybrid.gif" alt="Animated lineage diagram showing a shared origin, a direct parent, a similar branch and the attribution decision" width="100%">
 
-*Follow a code snapshot through the lineage and evidence comparison. The second illustrative scenario withholds the direct parent, leaving a similar branch and an abstention decision. [View the still illustration](assets/lineage-hybrid-poster.svg).*
+The second illustrative scenario withholds the direct parent, leaving a similar branch and an abstention decision.
+
+</details>
 
 </div>
 
