@@ -1,0 +1,8 @@
+{
+  "probs": [5200, 3800, 1600, 1100],
+  "groups": ["a", "a", "b", "b"],
+  "rho": 3000,
+  "quota": 1,
+  "answers": {},
+  "remaining": 2
+}

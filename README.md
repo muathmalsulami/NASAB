@@ -38,29 +38,55 @@ These figures describe the best recorded development run. Independent confirmati
 
 ## Quick start
 
-The separate interval-panel optimizer selects a set of items to remove, minimizing the worst remaining observed interval coverage across supplied worlds. It uses the Python standard library and does not perform code attribution. From the repository root:
+Use Python 3.12 from the repository root. The public, standard-library examples do not require model weights, a GPU, or external data.
+
+### 1. Finite candidate review (synthetic example)
 
 ```bash
-python -c "from nasab import Problem, solve; p=Problem(['a','b'],[60],[[(0,0,5,30),(1,0,10,15)]],1); print(solve(p))"
+python -m nasab.ask < examples/review.json
 ```
 
-The `nasab.lineage` module provides a separate finite Bayesian review model for candidate links. The historical code-attribution pipeline requires local research features and trained checkpoints.
-
-Optional native interval optimizers can be installed with `python -m pip install -r requirements-solvers.txt`. The CLI accepts JSON on standard input. Use `python -m nasab --help` for backend options and their constraints in the source.
-
-For example, save this as `problem.json` and run `python -m nasab < problem.json` in a shell that supports input redirection.
+The input contains four illustrative candidate-link probabilities (basis points), correlation groups, a mixture parameter `rho`, a selection quota, previously observed Boolean answers and a remaining review budget. The CLI returns:
 
 ```json
-{"ids":["a","b"],"durations":[60],"worlds":[[[0,0,5,30],[1,0,10,15]]],"k":1}
+{
+  "query": 0,
+  "probability": 0.52,
+  "gain": 0.1840512,
+  "quarantine": [0]
+}
 ```
 
-Each world row contains an item index, panel index, start tick and end tick. The end tick is exclusive.
+`query` is the next candidate to review, `probability` is its estimated positive probability, `gain` is the expected improvement in the planning objective, and `quarantine` is the model's current fixed-quota selection of candidate links. These are **synthetic priors**, not predictions from actual code snapshots. The finite Bayesian review model supports up to 16 links and a maximum review budget of three; it does not train an attribution classifier or provide a standalone abstention policy.
+
+The actual historical code-attribution pipeline and its open-set evaluation are in `research/legacy/`. See [Research environment](#research-environment) for requirements and reproducibility limits.
+
+### 2. Separate interval-panel optimizer
+
+The fixed-panel optimizer selects items to remove to minimize worst-world remaining observed coverage. It is independent of code attribution.
+
+```bash
+python -m nasab < examples/interval.json
+```
+
+The example removes item `a` and retains five ticks of coverage. Rows are `[item_index, panel_index, start_tick, end_tick]`, using zero-based indices and exclusive end ticks. Optional constraints cover costs, retained-class quotas, retained groups and mandatory keeps/exclusions.
+
+| Backend | When to use |
+| --- | --- |
+| `python` (default) | General exact branch-and-bound with optional node/time limits |
+| `highs`, `cp` | General native solvers; require the optional dependencies |
+| `ordered` | One world, consecutive carriers, no quotas or group minimum |
+| `frontier` | One world, contiguous constrained classes, no group minimum |
+| `budget`, `equal` | One world, exact class quotas, no group minimum; max or exact removal cost |
+
+Install native solvers with `python -m pip install -r requirements-solvers.txt`. Example: `python -m nasab --backend cp < examples/interval.json`. Use `python -m nasab --help` for options. `OPTIMAL` means the configured objective was proved; `FEASIBLE` means an audited incumbent exists, `UNKNOWN` means no proof/solution is available within the limit, and `INFEASIBLE` means constraints cannot be satisfied. `PRIMARY_OPTIMAL` proves only the first objective, not all tie-breaks.
 
 ## Repository guide
 
 | Path | Purpose |
 | --- | --- |
-| [nasab/](nasab/) | Standard-library fixed-panel optimizer and CLI |
+| [nasab/](nasab/) | Finite Bayesian review, code-structure utilities, separate fixed-panel optimizer and CLIs |
+| [examples/](examples/) | Small, reproducible synthetic JSON inputs |
 | [research/](research/) | Research staging tools and guide |
 | [research/legacy/](research/legacy/) | Preserved data, model, evaluation and experiment snapshots |
 | [tests/](tests/) | Core and repository-layout checks |
@@ -70,10 +96,18 @@ Each world row contains an item index, panel index, start tick and end tick. The
 ## Checks
 
 ```bash
-python -m unittest discover -v
+python -m unittest discover -s tests -v
+python -m compileall -q nasab research
 ```
 
-Native backend tests are skipped unless both optional solvers are installed.
+Native backend tests are skipped unless both optional solvers are installed. To exercise them:
+
+```bash
+python -m pip install -r requirements-solvers.txt
+python -m unittest tests.test_native -v
+```
+
+The tests compare optimizer decisions against exhaustive enumeration, check the finite review model against exact joint probabilities, and exercise CLI validation and snapshot staging. Passing them does not establish the historical attribution benchmark's precision.
 
 ## Research environment
 
@@ -84,7 +118,7 @@ python -m pip install -r requirements-research.txt
 python -m research.run stage .research-workspace
 ```
 
-See the [research guide](research/README.md) for running snapshots and tests. Some scripts require CUDA and local data or checkpoints in the staged workspace's `results/` directory. These artifacts are excluded, so the recorded research result cannot be reproduced from this release alone. Dependency versions are not locked.
+See the [research guide](research/README.md) for running snapshots and tests, including an explicitly labeled artifact-free test subset. Some scripts require CUDA and local data or checkpoints in the staged workspace's `results/` directory. These artifacts are excluded, so the recorded research result cannot be reproduced from this release alone. Dependency versions are not locked. Reproducing the result would require the authorized dataset/split manifests, feature extraction and run configuration, checkpoint hashes and a pinned environment. No independent test-set or strongest-baseline result is claimed here.
 
 This project remains experimental. A software license has not yet been selected.
 

@@ -27,12 +27,19 @@ def inventory():
 
 
 def stage(workspace):
-    workspace = Path(workspace).resolve()
+    requested = Path(workspace).absolute()
+    if requested.is_symlink():
+        raise ValueError("Workspace itself cannot be a symlink")
+    workspace = requested.resolve()
     if workspace == ROOT or ROOT.is_relative_to(workspace):
         raise ValueError("Choose a separate workspace directory")
     if any(workspace.is_relative_to(ROOT / d)
-           for d in ("research", "nasab", "tests", "assets")):
+           for d in ("research", "nasab", "tests", "assets", ".git", ".github")):
         raise ValueError("Workspace cannot be inside a source directory")
+    if workspace.exists() and not workspace.is_dir():
+        raise ValueError("Workspace must be a directory")
+    if any(parent.exists() and not parent.is_dir() for parent in workspace.parents):
+        raise ValueError("Workspace parent must be a directory")
     entries = inventory()
     sources = [(LEGACY / entry["path"], Path(name))
                for name, entry in entries.items()]
@@ -43,14 +50,17 @@ def stage(workspace):
         if target.is_symlink() or (target.exists() and
                 (not target.is_file() or digest(target) != digest(source))):
             raise ValueError(f"Refusing to overwrite a different file: {target}")
-        if any(parent.is_symlink() for parent in target.parents
+        if any(parent.is_symlink() or (parent.exists() and not parent.is_dir())
+               for parent in target.parents
                if parent != workspace and parent.is_relative_to(workspace)):
-            raise ValueError(f"Refusing symlinked destination: {target}")
+            raise ValueError(f"Refusing non-directory or symlinked destination: {target}")
     for source, relative in sources:
         target = workspace / relative
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
+            # Exclusive creation also prevents overwriting a concurrently created file.
+            with source.open("rb") as src, target.open("xb") as dst:
+                shutil.copyfileobj(src, dst)
     return workspace, entries
 
 
@@ -60,6 +70,9 @@ def main():
     for name in ("stage", "test", "run"):
         sub = commands.add_parser(name)
         sub.add_argument("workspace", type=Path)
+        if name == "test":
+            sub.add_argument("--self-contained", action="store_true",
+                             help="exclude the four named tests requiring unpublished research artifacts")
         if name == "run":
             sub.add_argument("script")
             sub.add_argument("args", nargs=argparse.REMAINDER)
@@ -74,7 +87,10 @@ def main():
             print(f"Staged {len(entries)} snapshots in {workspace}")
             return 0
         if args.command == "test":
-            command = [sys.executable, "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py"]
+            if args.self_contained:
+                command = [sys.executable, str(ROOT / "research" / "legacy_checks.py")]
+            else:
+                command = [sys.executable, "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py"]
         else:
             command = [sys.executable, args.script, *args.args]
         return subprocess.run(command, cwd=workspace, check=False).returncode

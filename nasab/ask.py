@@ -1,20 +1,31 @@
-"""Score a small review panel from JSON stdin. Never write to the reviewed inputs."""
-import json,sys
-from .lineage import Lineage
+"""Score a small Bayesian review panel from JSON standard input; no external data."""
+import argparse
+import json
+import sys
 
-def unique(pairs):
-    result={}
-    for k,v in pairs:
-        if k in result:raise ValueError('duplicate key')
-        result[k]=v
-    return result
+from .lineage import Lineage
+from ._json import check_fields, read_answers, read_object, unique
+
 
 def recommend(obj):
-    answers=obj.get('answers',{})
-    if not isinstance(answers,dict) or any(not k.isascii() or not k.isdigit() or str(int(k))!=k for k in answers):
-        raise ValueError('canonical nonnegative IDs required')
-    p=Lineage(obj['probs'],obj['groups'],obj['rho'],obj['quota'])
-    return p.suggest({int(k):v for k,v in answers.items()},obj.get('remaining',min(p.n,3)-len(answers)))
+    check_fields(obj, {'probs', 'groups', 'rho', 'quota'}, {'answers', 'remaining'})
+    answers = read_answers(obj.get('answers', {}))
+    p = Lineage(obj['probs'], obj['groups'], obj['rho'], obj['quota'])
+    return p.suggest(answers,
+                     obj.get('remaining', min(p.n, 3) - len(answers)))
 
-if __name__=='__main__':
-    print(json.dumps(recommend(json.load(sys.stdin,object_pairs_hook=unique)),indent=2))
+
+def main(argv=None, stdin=None, stdout=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args(argv)
+    try:
+        obj = read_object(sys.stdin if stdin is None else stdin)
+        result = recommend(obj)
+    except (ValueError, TypeError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2, allow_nan=False), file=sys.stdout if stdout is None else stdout)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
