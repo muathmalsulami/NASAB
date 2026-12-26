@@ -1,8 +1,11 @@
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from itertools import combinations
 from time import perf_counter
 
 def bits(mask):
+    if type(mask) is not int or mask < 0:
+        raise ValueError('mask must be a nonnegative integer')
     while mask:
         bit = mask & -mask
         yield bit.bit_length()-1
@@ -19,9 +22,15 @@ class Problem:
     """World rows are [training_index, panel_index, start, end]."""
     def __init__(self, ids, durations, worlds, k, costs=None, classes=None,
                  quotas=None, groups=None, min_groups=0, keep=(), exclude=()):
-        for field in (ids,durations,worlds,classes,groups,costs,keep,exclude):
-            require(field is None or isinstance(field,(list,tuple)), 'expected arrays')
-        require(all(isinstance(w,(tuple,list)) for w in worlds),'world rows must be arrays')
+        for name, field in (('ids', ids), ('durations', durations), ('worlds', worlds),
+                            ('keep', keep), ('exclude', exclude)):
+            require(isinstance(field, (list, tuple)), f'{name} must be an array')
+        for name, field in (('classes', classes), ('groups', groups), ('costs', costs)):
+            require(field is None or isinstance(field, (list, tuple)),
+                    f'{name} must be an array or null')
+        require(all(isinstance(w, (list, tuple)) for w in worlds), 'worlds must contain arrays')
+        require(all(isinstance(r, (list, tuple)) for w in worlds for r in w),
+                'world rows must be arrays')
         self.ids = tuple(ids)
         n = self.n = len(ids)
         require(n>0 and all(type(i) is str and i for i in ids)
@@ -39,10 +48,13 @@ class Problem:
                 all(type(v) is str and v for v in self.classes+self.groups),'labels')
         require(integer(min_groups) and min_groups>=0,'min_groups')
         self.min_groups = min_groups
-        self.quotas = {} if quotas is None else {c:tuple(q) for c,q in quotas.items()}
-        for c,q in self.quotas.items():
-            require(type(c) is str and len(q)==2 and all(map(integer,q))
-                    and 0<=q[0]<=q[1],'quota')
+        require(quotas is None or isinstance(quotas, Mapping), 'quotas must be an object')
+        self.quotas = {}
+        for c, q in ({} if quotas is None else quotas).items():
+            require(type(c) is str and c and isinstance(q, (list, tuple))
+                    and len(q) == 2 and all(map(integer, q))
+                    and 0 <= q[0] <= q[1], 'quota must contain two nonnegative integers')
+            self.quotas[c] = tuple(q)
         self.all = (1<<n)-1
         def mask(seq):
             seq = tuple(seq)

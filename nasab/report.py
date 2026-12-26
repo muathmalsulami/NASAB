@@ -1,4 +1,6 @@
 """Decision witnesses derived from raw evidence only."""
+from collections import Counter
+
 from .core import bits,audit,solve
 
 def diagnose(p,cap):
@@ -57,7 +59,8 @@ def report(p,backend='python',**kwargs):
         raise ArithmeticError('report inconsistent')
     result['mandatory_exclusions']=[p.ids[i] for i in bits(p.exclude)]
     result['retained_groups']=sum(bool(m&~d) for m in p.gm.values())
-    result['retained_classes']={c:(m&~d).bit_count() for c,m in p.cm.items()}
+    counts = Counter(p.classes[i] for i in bits(p.all & ~d))
+    result['retained_classes'] = {c: counts[c] for c in sorted(set(p.classes) | p.quotas.keys())}
     result['worlds']=[]
     for j,world in enumerate(p.atoms):
         saved=[dict(carriers=[p.ids[i] for i in bits(m)],ticks=w)

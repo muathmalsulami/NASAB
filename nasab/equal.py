@@ -5,7 +5,7 @@ from math import comb
 from .core import bits,require,audit
 from collections import defaultdict
 
-def options(p,max_options):
+def options(p,max_options,deadline=None):
     require(len(p.worlds)==1 and p.min_groups==0,'one world, no group floor')
     require(set(p.classes)<=set(p.quotas) and all(a==b for a,b in p.quotas.values()),
             'need exact class quotas')
@@ -21,17 +21,19 @@ def options(p,max_options):
         if comb(len(free),k)>max_options:return None
         opts=[]
         for sel in combinations(free,k):
+            if deadline is not None and perf_counter() >= deadline:return None
             d=forced|sum(1<<i for i in sel)
             opts.append((sum(p.costs[i] for i in bits(d)),d,sum(order[i] for i in bits(d))))
         out.append((mask,opts))
     return out
 
-def suffix(blocks,cap,limit):
+def suffix(blocks,cap,limit,deadline=None):
     table=[{0}]
     for _,opts in reversed(blocks):
         costs=set()
         for c in set(x[0] for x in opts):
             for u in table[-1]:
+                if deadline is not None and perf_counter() >= deadline:return None
                 if c+u<=cap:costs.add(c+u)
                 if len(costs)>limit:return None
         table.append(costs)
@@ -54,11 +56,13 @@ def equal(p,exact_cost,seconds=5,max_states=100000,nominal_cap=None):
     info=dict(backend='equal',exact_cost=exact_cost,total_ticks=p.total,states=0,peak=1,nominal_cap=nominal_cap)
     def unknown(reason):return dict(info,status='UNKNOWN',lower=0,reason=reason)
     def fail():return dict(info,status='INFEASIBLE',lower=None)
-    blocks=options(p,50000)
-    if blocks is None:return unknown('option_limit')
+    deadline=start+seconds
+    if perf_counter()>=deadline:return unknown('time')
+    blocks=options(p,50000,deadline)
+    if blocks is None:return unknown('time' if perf_counter()>=deadline else 'option_limit')
     if not blocks:return fail()
-    t=suffix(blocks,exact_cost,max_states)
-    if t is None:return unknown('suffix_limit')
+    t=suffix(blocks,exact_cost,max_states,deadline)
+    if t is None:return unknown('time' if perf_counter()>=deadline else 'suffix_limit')
     if exact_cost not in t[0]:return fail()
     at=[[] for _ in blocks]
     future=[0]*len(blocks)
@@ -77,6 +81,7 @@ def equal(p,exact_cost,seconds=5,max_states=100000,nominal_cap=None):
             # Collapse options with identical cost and future consequences.
             unique={}
             for c,m,r in choices:
+                if perf_counter()>=deadline:return unknown('time')
                 active=live|m
                 state=(c,active&future[j])
                 reward=sum(w for mask,w in at[j] if active&mask==mask)
@@ -85,6 +90,7 @@ def equal(p,exact_cost,seconds=5,max_states=100000,nominal_cap=None):
             for (c,key),(neg,rank,m) in unique.items():
                 if perf_counter()-start>=seconds:return unknown('time')
                 for paid,(old,priority,path) in bucket.items():
+                    if perf_counter()>=deadline:return unknown('time')
                     info['states']+=1
                     cost=paid+c
                     if exact_cost-cost not in t[j+1]:continue

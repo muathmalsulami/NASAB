@@ -1,4 +1,5 @@
 """Exact finite Bayesian review for equally priced candidate links."""
+from collections.abc import Mapping
 from functools import lru_cache
 from itertools import combinations,product
 from math import prod
@@ -10,6 +11,8 @@ class Lineage:
     Probabilities and the mixture fraction use integer basis points.
     """
     def __init__(self,probs,groups,rho,quota):
+        if not isinstance(probs, (list, tuple)) or not isinstance(groups, (list, tuple)):
+            raise ValueError('probabilities and groups must be arrays')
         self.n=n=len(probs)
         if not 1<=n<=16 or len(groups)!=n or any(type(p)!=int or not 0<p<D for p in probs):
             raise ValueError('need 1..16 probabilities strictly between 0 and 10000')
@@ -18,7 +21,11 @@ class Lineage:
         self.probs=tuple(probs)
         self.quota=quota
         self.rho=rho
-        self.blocks=[tuple(i for i,t in enumerate(groups) if t==g) for g in dict.fromkeys(groups)]
+        try:
+            labels = dict.fromkeys(groups)
+        except TypeError as exc:
+            raise ValueError('groups must contain hashable labels') from exc
+        self.blocks=[tuple(i for i,t in enumerate(groups) if t==g) for g in labels]
         self.group=lru_cache(None)(self._group)
         self.mass=lru_cache(None)(self._mass)
         self.leaf=lru_cache(None)(self._leaf)
@@ -63,9 +70,9 @@ class Lineage:
         chosen=sorted(range(self.n),key=s.__getitem__,reverse=True)[:self.quota]
         return sum(s[i] for i in chosen),sum(1<<i for i in chosen)
     def _plan(self,k,y,h):
+        m,s=self.mass(k,y)
         if type(h)!=int or not 0<=h<=min(3,self.n-k.bit_count()):raise ValueError('horizon')
         if not h:return self.leaf(k,y)[0],None
-        m,s=self.mass(k,y)
         best=None
         for i in range(self.n):
             b=1<<i
@@ -77,12 +84,17 @@ class Lineage:
             if best is None or rank>best:best=rank
         return best[0],-best[-1]
     def batch(self,budget):
+        if type(budget) is not int or not 0 <= budget <= min(3, self.n):
+            raise ValueError('budget')
         def value(ids):
             k=sum(1<<i for i in ids)
             return sum(self.leaf(k,sum(1<<i for i,v in zip(ids,bits) if v))[0]
                        for bits in product((0,1),repeat=budget))
         return max(combinations(range(self.n),budget),key=value)
     def ec2(self,k,y):
+        self.mass(k,y)
+        if k.bit_count() == self.n:
+            raise ValueError('no unobserved candidates')
         if self.worlds is None:
             full=(1<<self.n)-1
             self.worlds=[(x,self.leaf(full,x)[1],self.mass(full,x)[0]) for x in range(full+1)]
@@ -95,9 +107,9 @@ class Lineage:
             return sum(sum(g.values())*(sum(g.values())**2-sum(v*v for v in g.values())) for g in groups)
         return min((i for i in range(self.n) if not k>>i&1),key=cost)
     def suggest(self,answers,remaining):
-        if any(type(i)!=int or not 0<=i<self.n or type(v)!=bool for i,v in answers.items()):
+        if not isinstance(answers, Mapping) or any(type(i)!=int or not 0<=i<self.n or type(v)!=bool for i,v in answers.items()):
             raise ValueError('require unique valid integer IDs with boolean answers')
-        if type(remaining)!=int or remaining<0 or len(answers)+remaining>3:raise ValueError('budget')
+        if type(remaining)!=int or remaining<0 or len(answers)+remaining>min(3,self.n):raise ValueError('budget')
         k=sum(1<<i for i in answers)
         y=sum(1<<i for i,v in answers.items() if v)
         m,s=self.mass(k,y)
@@ -107,6 +119,8 @@ class Lineage:
                     gain=(v-now)/m,quarantine=[i for i in range(self.n) if mask>>i&1])
 def play(p,ask,method='exact',budget=3,seed=0):
     if type(budget)!=int or not 0<=budget<=min(3,p.n):raise ValueError('budget')
+    if method not in ('batch','entropy','ec2','random','exact','kg','two'):
+        raise ValueError('method')
     rng=Random(seed)
     batch=p.batch(budget) if method=='batch' else ()
     k=y=0
