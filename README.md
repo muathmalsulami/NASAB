@@ -6,7 +6,7 @@
 
 A research project exploring how to identify a code snapshot's direct predecessor, even when the true parent may be absent.
 
-[العربية](#عن-المشروع) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Results](#research-results)
+[**Try NASAB Lab**](https://muathmalsulami.github.io/nasab-lab/) · [العربية](#عن-المشروع) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Results](#research-results)
 
 <img src="assets/nasab-research-cover.jpg" alt="NASAB research illustration: four candidate revisions, a two-file query, structural edit motifs, and a decision to propose a direct parent or abstain. Historical development precision 89.25% at 35% recall on 16,028 development cases; independent confirmation pending." width="100%">
 
@@ -22,6 +22,12 @@ The second illustrative scenario withholds the direct parent, leaving a similar 
 </details>
 
 </div>
+
+## Try NASAB Lab
+
+[Open the browser-based evidence explorer](https://muathmalsulami.github.io/nasab-lab/). Compare two query files with four candidate revisions, inspect actual line and token differences, or reveal the known history of an illustrative parent-present or parent-absent example. Processing stays in browser memory; the explorer does not execute or upload your code. It is an educational tool, not an execution of the trained NASAB estimator, and does not rank candidates or report probabilities. Historical development metrics do not apply to this tool.
+
+**بالعربية:** [جرّب مختبر نسب](https://muathmalsulami.github.io/nasab-lab/) لمقارنة ملفاتك واستكشاف الفروق داخل المتصفح؛ ليس تشغيلًا لنموذج الإسناد المدرب.
 
 ## About
 
