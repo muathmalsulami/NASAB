@@ -8,7 +8,7 @@ A research project exploring how to identify a code snapshot's direct predecesso
 
 [**Try NASAB Lab**](https://muathmalsulami.github.io/nasab-lab/) · [العربية](#عن-المشروع) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Results](#research-results)
 
-<img src="assets/nasab-research-cover.jpg" alt="NASAB research illustration: four candidate revisions, a two-file query, structural edit motifs, and a decision to propose a direct parent or abstain. Historical development precision 89.25% at 35% recall on 16,028 development cases; independent confirmation pending." width="100%">
+<img src="assets/nasab-research-cover.png" alt="NASAB research illustration: four candidate revisions, a two-file query, structural edit motifs, and a decision to propose a direct parent or abstain. Historical development precision 89.25% at 35% recall on 16,028 development cases; independent confirmation pending." width="100%">
 
 *Illustrative overview of the original research. [View the animated lineage explainer](assets/lineage-hybrid.gif) or [its still illustration](assets/lineage-hybrid-poster.svg).*
 
