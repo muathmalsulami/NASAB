@@ -10,16 +10,7 @@ A research project exploring how to identify a code snapshot's direct predecesso
 
 <img src="assets/nasab-research-cover.png" alt="NASAB research illustration: four candidate revisions, a two-file query, structural edit motifs, and a decision to propose a direct parent or abstain. Historical development precision 89.25% at 35% recall on 16,028 development cases; independent confirmation pending." width="100%">
 
-*Illustrative overview of the original research. [View the animated lineage explainer](assets/lineage-hybrid.gif) or [its still illustration](assets/lineage-hybrid-poster.svg).*
-
-<details>
-<summary>Animated lineage walkthrough</summary>
-
-<img src="assets/lineage-hybrid.gif" alt="Animated lineage diagram showing a shared origin, a direct parent, a similar branch and the attribution decision" width="100%">
-
-The second illustrative scenario withholds the direct parent, leaving a similar branch and an abstention decision.
-
-</details>
+*Illustrative overview of the original research. [Watch the animated lineage walkthrough](#animated-walkthrough).*
 
 </div>
 
@@ -32,6 +23,12 @@ The second illustrative scenario withholds the direct parent, leaving a similar 
 ## About
 
 Code snapshots can look almost identical after different sequences of edits. NASAB investigates **direct-parent attribution under an evidence budget**: is the candidate the immediate predecessor of the query, a similar but more distant revision, or is there insufficient evidence? The research works on candidate panels, not general repository history reconstruction or plagiarism detection.
+
+## Animated walkthrough
+
+<img src="assets/nasab-lineage-explainer.gif" alt="Four-stage animated walkthrough of a synthetic code lineage example: the query and four candidates; B and C each match one file but D is the constructed direct parent; the direct parent is withheld; the research can propose a supported candidate or abstain." width="100%">
+
+*18-second silent loop showing the two built-in NASAB Lab examples. The parent labels are known synthetic history, not predictions of the trained NASAB estimator. [Earlier illustration](assets/lineage-hybrid-poster.svg) · [Text explanation](#how-it-works).*
 
 ## How it works
 
