@@ -115,6 +115,10 @@
     "path": "experiments/cadence69.py",
     "sha256_lf": "599ccff29c63f05f2cfcf48709ae3f147bf1034f055c9d54c8dc078e56e488bd"
   },
+  "cal105.py": {
+    "path": "evaluation/cal105.py",
+    "sha256_lf": "86ff6278535e9125ff2184764cad934165cbbbb6cc80affc45bfe0b8c1f69f5e"
+  },
   "cases12.py": {
     "path": "experiments/cases12.py",
     "sha256_lf": "9f157e4bf7802a0073f154dc3b3f2301bba3ff8a1d9cde36f8a45af08631f258"
@@ -227,6 +231,10 @@
     "path": "data/fetch09.py",
     "sha256_lf": "06a1d1197037f399d6ddd42ceb578639b679ca9e682871fda90e94bddc1f6f21"
   },
+  "fit115.py": {
+    "path": "entrypoints/fit115.py",
+    "sha256_lf": "d412a0c338c05303c3da149861550aa07e67e95bd8c74ce5540ca2ebde4b2901"
+  },
   "fit35.py": {
     "path": "models/fit35.py",
     "sha256_lf": "e9b86549238123577ee11b1c713ad92f1489b4aa534bcd8deba16bea366324f2"
@@ -246,6 +254,10 @@
   "fit87.py": {
     "path": "models/fit87.py",
     "sha256_lf": "3a2e333de3d55d4f7bbab167ddbfc6ea1ff45e3a8dce432cc3dae722d0aa44b0"
+  },
+  "fit98.py": {
+    "path": "models/fit98.py",
+    "sha256_lf": "509696061376b0621700c1cc28907834393bf19d3f5d37f9ae481f8f953a9964"
   },
   "freeze23.py": {
     "path": "utilities/freeze23.py",
@@ -311,6 +323,10 @@
     "path": "evaluation/metrics17.py",
     "sha256_lf": "1665e18a86999cd60a7f2ce5036c48e16d21fcf7ef99df72c19a2b74c19f2bbb"
   },
+  "micro98.py": {
+    "path": "data/micro98.py",
+    "sha256_lf": "32a366229d1ae5c372b9c99e9a111f8387fcdab5fd1fd2ed1a5cca7be998ce63"
+  },
   "mine52.py": {
     "path": "entrypoints/mine52.py",
     "sha256_lf": "7b2428dcfcaf3b028737958b06a5e5cbdc0359bdb2df5b887e78b5be7ad2415a"
@@ -346,6 +362,10 @@
   "model25.py": {
     "path": "models/model25.py",
     "sha256_lf": "49a6bc879d4d9b02bd50956bc8861ccc2cfb9445b5f0d81943c14c13e5c2f346"
+  },
+  "motif115.py": {
+    "path": "data/motif115.py",
+    "sha256_lf": "7e4675aa942d1def80ea8788d9b37adae4e5f7f9811af59da21ca2c0e89e90d2"
   },
   "network41.py": {
     "path": "models/network41.py",
@@ -526,6 +546,10 @@
   "size30.py": {
     "path": "experiments/size30.py",
     "sha256_lf": "a8977520e795d9258f67eb498a0be4a46207bb380b22e9f8077558bcaa71e210"
+  },
+  "stream100.py": {
+    "path": "data/stream100.py",
+    "sha256_lf": "6243879f8249f1642a0163b32d14181eef0397a4a6037426ff72d36b0ecf4eda"
   },
   "stress27.py": {
     "path": "evaluation/stress27.py",

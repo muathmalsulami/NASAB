@@ -15,6 +15,25 @@ The research pipeline is separate from the standard-library optimizer in `nasab/
 | `legacy/tests/` | Original research tests |
 | `legacy/index.json` | Original filenames, locations, and normalized SHA-256 hashes |
 
+## Designated original revision (91 + 115)
+
+The earlier base research estimator is `serve91.py`. The designated original revision adds the edit-motif correction implemented in `stream100.py`, `motif115.py`, and `fit115.py`, with the import dependencies `micro98.py`, `fit98.py` and `cal105.py`. The six added snapshots come from the retained original source copy and are indexed by normalized SHA-256 without rewriting their contents. The `cal105.py` helper supplies the development tags and results path; its separate exploratory calibration routine is not required for this score. Later experimental models are outside the published release.
+
+The original prediction is the saved base score plus `0.25 * (cold >= -2) * mean(motif_scores, axis=(0, 1))`. The motif array has four seeds, three checkpoints per seed, and 16,028 development rows. The correction gate is distinct from the final decision or abstention threshold. The underlying metric is precision at a fixed recall, with fractional handling of score ties, as defined in `metrics17.py`.
+
+### Read-only measurement replay
+
+```bash
+python -m pip install numpy
+python -m research.replay_original /path/to/original/results
+```
+
+The required files in that directory are `dev91.npz` (`score`), `dev115.npz` (`scores`), `cold64.npy`, and the nine `graphs41_{tag}.npz` development panels (`y`, `d`), where `tag` is one of `36`, `36b`, `36c`, `37`, `37b`, `38`, `38b`, `39`, `39b`. No test/confirmation panel is read, and no output files are written. The original retained artifacts produced 89.19% baseline precision and 89.25% after the motif correction at recall 35%; the reference panels contain 16,028 cases, 4,007 with a present direct predecessor. These artifacts are not distributed in the repository. The replay is not a complete retraining or a measured independent validation.
+
+### Training-source inspection
+
+Stage into a **disposable working copy**, because historical training scripts write derived artifacts and checkpoints. The original feature generator reads pinned local source objects via the historical relative layout (`../../work/git12`), `large52.jsonl`, and the older feature panels. With the matching authorized artifacts already prepared, the original sequence is `stream100.py`, `motif115.py`, then `fit115.py`; the last requires CUDA, the `counter70.npz` priors, `cold64.npy`, the base `dev91.npz`, and the original labeled training and development panels. `motif115.py` fits the owner-fold motif rates before building features; `fit115.py` calls the feature builder and writes the selected checkpoints and development scores. Do not run these directly in a preserved original research directory. Dependencies and all upstream data/checkpoints remain subject to their original rights and reproducibility constraints.
+
 ## Running a snapshot
 
 From the repository root with Python 3.12:

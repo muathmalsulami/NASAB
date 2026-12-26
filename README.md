@@ -16,35 +16,46 @@ A research project exploring how to identify a code snapshot's direct predecesso
 
 ## About
 
-Code snapshots can look almost identical after different sequences of edits. NASAB studies how structural changes and additional evidence can help distinguish a direct predecessor from a similar alternative.
+Code snapshots can look almost identical after different sequences of edits. NASAB investigates **direct-parent attribution under an evidence budget**: is the candidate the immediate predecessor of the query, a similar but more distant revision, or is there insufficient evidence? The research works on candidate panels, not general repository history reconstruction or plagiarism detection.
 
 ## How it works
 
-1. **Observe** a query snapshot and four anonymous references.
-2. **Compare** changes in code structure and request additional evidence within a fixed budget.
-3. **Decide** whether to propose a direct parent or abstain when evidence is insufficient.
+1. **Observe:** a query represented by two source files and four anonymous candidate references. The true direct predecessor may be absent from the panel.
+2. **Compare:** score structural and edit-pattern evidence. Select a candidate for review and acquire additional observable context under a shared auxiliary-read budget.
+3. **Refine:** the designated original revision adds a small gated correction learned from local edit motifs. It uses anonymized syntax/identifier-shape patterns and recurrence across the two file changes, with owner-grouped training folds. The four-seed, three-checkpoint motif correction is averaged and weighted by 0.25 when the initial cold score is at least −2. The underlying historical estimator and acquisition policy are preserved.
+4. **Rank / abstain:** use the evidence score to prioritize candidates. Low confidence can lead to abstention; no prediction certifies ancestry by itself.
 
-The research benchmark is designed to exclude repository identity and hidden ancestry from model inputs. That separation has not been independently verified.
+The original development protocol is designed to separate repository owners and hide ancestry labels from prediction inputs. Different owners can share Git history, so owner separation alone does not certify family-independent validation. The original development figures below are historical diagnostics, not an independent superiority or deployment claim.
 
 ## Research results
 
-| Development metric | Recorded result |
-| --- | --- |
-| Precision at 35% recall | **89.19%** |
-| False attribution among issued predictions | **10.81%** |
-| Independent confirmation above 90% | Pending |
+| Development metric | Earlier baseline (91) | Designated original revision (91 + 115) |
+| --- | ---: | ---: |
+| Precision at 35% recall | 89.19% | **89.25%** |
+| False attribution among issued predictions | 10.81% | **10.75%** |
+| Coverage of all development cases at that operating point | 9.81% | 9.80% |
 
-These figures describe the best recorded development run. Independent confirmation and superiority over the strongest baselines remain unproven. Results should not be treated as production guarantees.
+Measured on **16,028 development cases**, including **4,007** where the direct predecessor is present. The recall target and tie-adjusted ranking metric use the development labels; 89.25% is **precision, not overall accuracy** and not a prevalidated operational threshold. The 0.06 percentage-point difference is an observed development improvement, not evidence of statistical significance. Independent confirmation remains pending; no goal above 90% or superiority over the strongest baselines is claimed.
+
+The metric was recalculated from the retained original prediction artifacts. The [original baseline replay](research/README.md#designated-original-revision-91--115) describes exactly how it is combined. Only source and public examples are included here; trained weights, data, and subsequent research experiments are not included.
 
 ## Quick start
 
-Use Python 3.12 from the repository root. The public, standard-library examples do not require model weights, a GPU, or external data.
+Use Python 3.12 from the repository root. To verify the **historical original development score**, use the read-only replay if you already have the matching, authorized result files:
+
+```bash
+python -m research.replay_original /path/to/original/results
+```
+
+A fresh public clone alone cannot reproduce the historical score. The following runnable examples are separate numerical research utilities; they do not require model weights, a GPU, or external data.
 
 ### 1. Finite candidate review (synthetic example)
 
 ```bash
 python -m nasab.ask < examples/review.json
 ```
+
+On Windows PowerShell: `Get-Content -Raw examples/review.json | py -3.12 -m nasab.ask`.
 
 The input contains four illustrative candidate-link probabilities (basis points), correlation groups, a mixture parameter `rho`, a selection quota, previously observed Boolean answers and a remaining review budget. The CLI returns:
 
@@ -69,6 +80,8 @@ The fixed-panel optimizer selects items to remove to minimize worst-world remain
 python -m nasab < examples/interval.json
 ```
 
+On Windows PowerShell: `Get-Content -Raw examples/interval.json | py -3.12 -m nasab`.
+
 The example removes item `a` and retains five ticks of coverage. Rows are `[item_index, panel_index, start_tick, end_tick]`, using zero-based indices and exclusive end ticks. Optional constraints cover costs, retained-class quotas, retained groups and mandatory keeps/exclusions.
 
 | Backend | When to use |
@@ -87,7 +100,7 @@ Install native solvers with `python -m pip install -r requirements-solvers.txt`.
 | --- | --- |
 | [nasab/](nasab/) | Finite Bayesian review, code-structure utilities, separate fixed-panel optimizer and CLIs |
 | [examples/](examples/) | Small, reproducible synthetic JSON inputs |
-| [research/](research/) | Research staging tools and guide |
+| [research/](research/) | Research staging, original-score replay and guide |
 | [research/legacy/](research/legacy/) | Preserved data, model, evaluation and experiment snapshots |
 | [tests/](tests/) | Core and repository-layout checks |
 | [assets/](assets/) | Workflow illustrations |
@@ -126,4 +139,6 @@ This project remains experimental. A software license has not yet been selected.
 
 نَسَب مشروع بحثي لدراسة إسناد مقاطع الكود إلى النسخة السابقة المباشرة عند محدودية الأدلة واحتمال غياب المصدر الحقيقي. يدرس البحث مقارنة التغيرات البنيوية واختيار الأدلة الإضافية ضمن ميزانية محددة، مع إمكانية الامتناع عن الإسناد. أداة تحسين تغطية الفترات المرفقة مستقلة عن مسار إسناد الكود.
 
-بلغت الدقة على بيانات التطوير **89.19%** عند استرجاع **35%** من حالات الأب المباشر. ما زال التحقق المستقل وإثبات التفوق على المنافسين قيد الدراسة.
+تعالج النسخة الأصلية المحسّنة ملفّي كود ضمن لقطة الاستعلام وأربعة مراجع مرشحة، وتدرس أنماط التعديلات الدقيقة لتصحيح ترتيب الأدلة. بلغت **دقة الإسناد (Precision) 89.25% عند استرجاع (Recall) 35%**، مقارنة بـ89.19% للنسخة المرجعية السابقة، على 16,028 حالة تطوير. نسبة الإسناد الخاطئ بين القرارات الصادرة 10.75%، والتغطية نحو 9.80% من الحالات كلها عند نقطة القياس هذه.
+
+هذه أرقام ترتيب على بيانات التطوير وليست دقة عامة أو نتيجة اختبار تأكيدي مستقل. اختلاف مالكي المستودعات لا يضمن استقلال تاريخ Git، لذلك لا ندّعي تحققًا مستقلًا أو تفوقًا نهائيًا. يتضمن المستودع كود الإصدار الأصلي؛ البيانات والأوزان والتجارب اللاحقة غير مرفوعة.
